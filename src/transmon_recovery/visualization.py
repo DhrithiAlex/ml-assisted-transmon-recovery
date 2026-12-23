@@ -15,11 +15,11 @@ GREY = "#555555"
 def plot_example_spectroscopy(EJ=15.0, EC=0.25, ng=0.0, noise_sigma=0.01, save_path=None):
     rng = np.random.default_rng(7)
     freqs, signal, f0_true = noisy_spectroscopy_features(EJ, EC, ng, noise_sigma, n_freq_pts=300, rng=rng)
-    f0_fit = extract_peak(freqs, signal, f0_true)
+    f0_fit = extract_peak(freqs, signal, freqs[np.argmax(signal)])
     fit_curve = lorentzian(freqs, f0_fit, 0.02 * f0_fit, signal.max(), 0.0)
     fig, ax = plt.subplots(figsize=(7, 3.8))
     ax.plot(freqs, signal, ".", ms=2.5, color=TEAL, alpha=0.7, label="Noisy measurement")
-    ax.plot(freqs, fit_curve, "-", lw=2.0, color=CRIMSON, label=f"Lorentzian fit ($f_{{01}}$ = {f0_fit:.4f} GHz)")
+    ax.plot(freqs, fit_curve, "-", lw=2.0, color=CRIMSON, label=f"Lorentzian illustration: peak estimate ($f_{{01}}$ = {f0_fit:.4f} GHz)")
     ax.axvline(f0_true, ls="--", lw=1.4, color=GREY, label=f"True $f_{{01}}$ = {f0_true:.4f} GHz")
     ax.set_xlabel("Drive frequency [GHz]")
     ax.set_ylabel("Absorption [a.u.]")
