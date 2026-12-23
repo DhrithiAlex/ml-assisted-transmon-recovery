@@ -8,15 +8,16 @@ def lorentzian(f: np.ndarray, f0: float, gamma: float, A: float, offset: float) 
 
 def noisy_spectroscopy_features(EJ: float, EC: float, ng: float = 0.0,
                                  noise_sigma: float = 0.01,
-                                 n_freq_pts: int = 200,
-                                 N_max: int = 10,
+                                 n_freq_pts: int = 800,
+                                 N_max: int = 14,
                                  rng: np.random.Generator | None = None) -> tuple:
     if rng is None:
         rng = np.random.default_rng()
     f0_true = transmon_f01(EJ, EC, ng, N_max)
     gamma = 0.02 * f0_true
-    f_min = f0_true * 0.97
-    f_max = f0_true * 1.03
+    # Fixed acquisition bandwidth, independent of the hidden target.
+    # All training samples use the same grid.
+    f_min, f_max = 0.5, 12.0
     freqs = np.linspace(f_min, f_max, n_freq_pts)
     signal = lorentzian(freqs, f0_true, gamma, A=1.0, offset=0.0)
     signal += rng.normal(0.0, noise_sigma, size=n_freq_pts)
@@ -39,16 +40,19 @@ def extract_peak(freqs: np.ndarray, signal: np.ndarray, f0_guess: float) -> floa
 def noisy_feature_vector(EJ: float, EC: float, g: float,
                          noise_sigma: float = 0.01,
                          ng_points: int = 7,
-                         N_max: int = 10,
+                         N_max: int = 14,
                          rng: np.random.Generator | None = None) -> np.ndarray:
     if rng is None:
         rng = np.random.default_rng()
+    if ng_points < 2 or noise_sigma < 0:
+        raise ValueError("ng_points >= 2 and noise_sigma >= 0 required")
     ng_sweep = np.linspace(0.0, 0.5, ng_points)
     f01_fitted = []
     for ng in ng_sweep:
-        _, _, f0_true = noisy_spectroscopy_features(EJ, EC, ng, noise_sigma, N_max, rng)
-        freqs, signal, _ = noisy_spectroscopy_features(EJ, EC, ng, noise_sigma, N_max, rng)  # re-sample
-        f01_fitted.append(extract_peak(freqs, signal, f0_true))
+        freqs, signal, _ = noisy_spectroscopy_features(
+            EJ, EC, ng=ng, noise_sigma=noise_sigma, N_max=N_max, rng=rng)
+        # Guess from measured samples, not the latent exact transition.
+        f01_fitted.append(extract_peak(freqs, signal, freqs[np.argmax(signal)]))
     f01_fitted = np.array(f01_fitted)
     g_meas = g + rng.normal(0.0, noise_sigma * g)
     return np.array([

@@ -3,7 +3,7 @@ name = "transmon-recovery"
 version = "0.1.0"
 description = "ML-assisted recovery of transmon Hamiltonian parameters (EJ, EC, g) from synthetic noisy spectroscopy"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = {text = "MIT"}
 authors = [
     {name = "Dhrithi Alex"}
@@ -18,7 +18,7 @@ dependencies = [
 ]
 
 [project.scripts]
-transmon-recovery = "scripts.run_pipeline:main"
+transmon-recovery = "transmon_recovery.pipeline:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

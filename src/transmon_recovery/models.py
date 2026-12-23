@@ -7,7 +7,7 @@ from sklearn.preprocessing import StandardScaler
 class GPHamiltonianRecovery:
     def __init__(self):
         kernel = (ConstantKernel(1.0) * RBF(length_scale=1.0) + WhiteKernel(noise_level=1e-3))
-        self.models = [GaussianProcessRegressor(kernel=kernel, n_restarts_optimizer=3, normalize_y=True) for _ in range(3)]
+        self.models = [GaussianProcessRegressor(kernel=kernel, n_restarts_optimizer=3, normalize_y=True, random_state=0) for _ in range(3)]
         self.scaler = StandardScaler()
         self.labels = ["EJ", "EC", "g"]
 
